@@ -19,7 +19,7 @@ Hệ thống IoT giám sát áp suất đường ống cấp nước theo thời
 
 ---
 
-## 🛠️ Danh Mục Linh Kiện Thực Tế Đã Trang Bị (BOM Thực Nghiệm)
+##  Danh Mục Linh Kiện Thực Tế Đã Trang Bị (BOM Thực Nghiệm)
 - **Bộ điều khiển:** Kit NodeMCU Lua Wi-Fi V3 ESP8266 CH340 cổng USB Type-C.
 - **Cảm biến áp suất:** MPS20N0040D-D dạng chip DIP 6 chân (Dải đo áp suất khí/chất lỏng: 0 ~ 40 kPa, tương đương 0 ~ 0.4 Bar / 0.4 atm). Cầu trở Wheatstone ngõ ra vi sai mili-vôn.
 - **Module giao tiếp/khuếch đại ADC (bắt buộc):** Module ADC 24-bit chuyên dụng HX710B (hàn sẵn cảm biến MPS20N0040D-S) với Gain cố định 128, giao tiếp số qua chân DOUT (D2) và SCK (D1).
