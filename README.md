@@ -1,13 +1,13 @@
-<<<<<<< HEAD
+
 # ĐỒ ÁN MÔN HỌC: INTERNET VẠN VẬT (IoT)
 ## ĐỀ TÀI: HỆ THỐNG IOT GIÁM SÁT ÁP SUẤT ĐƯỜNG ỐNG CẤP NƯỚC VÀ CẢNH BÁO BẤT THƯỜNG
 
 ---
 
-## 🎯 Giới Thiệu Đề Tài
+## Giới Thiệu Đề Tài
 Hệ thống IoT giám sát áp suất đường ống cấp nước theo thời gian thực nhằm phát hiện sớm các hiện tượng bất thường như vỡ đường ống, rò rỉ nước, quá áp hoặc mất áp lực nguồn cấp trong các tòa nhà, nhà máy và khu dân cư.
 
-### 🌟 Các Tính Năng Nổi Bật:
+### Các Tính Năng Nổi Bật:
 1. **Giám sát thời gian thực:** Hiển thị giá trị áp suất tức thời và vẽ biểu đồ biến thiên liên tục theo thời gian.
 2. **Cảnh báo bất thường đa cấp độ:**
    - Cảnh báo áp suất cao (High Pressure) – nguy cơ bục vỡ do búa nước.
@@ -41,12 +41,12 @@ d:\IOT\
 ├── AGENTS.md                # Quy chuẩn hoạt động cho Agent
 └── README.md                # Tài liệu hướng dẫn này
 
-# Không đẩy lên git (xem .gitignore): LT/, TH/, claude plan/, tabler_official/, file cá nhân
+
 ```
 
 ---
 
-## 🚀 Hướng Dẫn Vận Hành & Thử Nghiệm Mô Hình
+## Hướng Dẫn Vận Hành & Thử Nghiệm Mô Hình
 1. **Nạp Firmware:** Mở mã nguồn trong `đồ án/firmware/` bằng Arduino IDE, cấu hình Wi-Fi và nạp vào ESP8266/ESP32.
 2. **Khởi động Web Dashboard:** Mở file `đồ án/web/index.html` trên trình duyệt để theo dõi áp suất và danh sách sự cố.
 3. **Kịch bản thực nghiệm:**
