@@ -100,7 +100,7 @@ Cơ sở khoa học: Áp suất thủy tĩnh $P = \rho \cdot g \cdot h = 0.0981 
    ```
    Xác nhận trường `"calibrated": true` và giá trị `counts_per_bar` hợp lệ.
 
-> **⚠️ GIỚI HẠN THỰC NGHIỆM ĐÃ GHI NHẬN (mô hình demo nhỏ, cột nước ~15cm):**
+> **GIỚI HẠN THỰC NGHIỆM ĐÃ GHI NHẬN (mô hình demo nhỏ, cột nước ~15cm):**
 > Đo thực tế với mô hình chai nước cao tối đa ~15cm (P_span ≈ 0.0147 Bar) cho thấy khi mực nước
 > gần cạn, giá trị `Count` thô trôi dạt (drift) với biên độ lên tới ~345.000 counts — **lớn hơn cả
 > toàn bộ dải hiệu chuẩn** (~294.000 counts cho 15cm). Nguyên nhân: ở mức áp suất quá nhỏ này,
@@ -131,9 +131,9 @@ Cơ sở khoa học: Áp suất thủy tĩnh $P = \rho \cdot g \cdot h = 0.0981 
 
   Vậy ngưỡng bão hòa **ước tính nằm trong khoảng $0.08 \sim 0.16\text{ Bar}$**.
 
-> ⚠️ **ĐÂY CHỈ LÀ ƯỚC LƯỢNG LÝ THUYẾT.** Độ nhạy thực tế của từng con cảm biến sai lệch đáng kể so với datasheet, và module combo bán sẵn vẫn được dùng rộng rãi trong thực tế — nên con số thật chỉ biết được sau khi đo. **Bắt buộc chạy quy trình ở mục dưới để xác định ngưỡng thật.**
+> **ĐÂY CHỈ LÀ ƯỚC LƯỢNG LÝ THUYẾT.** Độ nhạy thực tế của từng con cảm biến sai lệch đáng kể so với datasheet, và module combo bán sẵn vẫn được dùng rộng rãi trong thực tế — nên con số thật chỉ biết được sau khi đo. **Bắt buộc chạy quy trình ở mục dưới để xác định ngưỡng thật.**
 
-### ⚠️ CẢNH BÁO THIẾT KẾ — PHẢI XEM LẠI NGƯỠNG SAU KHI HIỆU CHUẨN
+### CẢNH BÁO THIẾT KẾ — PHẢI XEM LẠI NGƯỠNG SAU KHI HIỆU CHUẨN
 
 Nếu ngưỡng bão hòa thật rơi vào khoảng ước tính trên thì **thiết kế ngưỡng hiện tại không còn hợp lệ**:
 

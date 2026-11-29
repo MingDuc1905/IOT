@@ -150,7 +150,7 @@ COM bất kỳ) ở baud `115200`, gõ lệnh rồi Enter:
 | `COUNTS_PER_BAR` tính ra | `17500510.0` |
 | Trạng thái đã kiểm chứng chuyển đúng | `NORMAL` → `HIGH_PRESSURE` (đầy 15cm) → `LOW_PRESSURE` (xả chậm) → `RAPID_DROP` (xả nhanh, ví dụ đo được `dP/dt ≈ -0.009 Bar/s`) |
 
-> **⚠️ Giới hạn đã ghi nhận:** ở mức áp suất cực nhỏ này (~0.015 Bar), khi mực nước gần cạn, nhiễu
+> **Giới hạn đã ghi nhận:** ở mức áp suất cực nhỏ này (~0.015 Bar), khi mực nước gần cạn, nhiễu
 > trôi (drift) của `Count` thô có thể lên tới ~345.000 counts — xấp xỉ bằng cả dải hiệu chuẩn
 > (~294.000 counts cho 15cm). Đây là giới hạn vật lý thật của cảm biến giá rẻ HX710B+MPS20N0040D
 > ở dải đo quá nhỏ, không phải lỗi thuật toán. Giá trị Bar tuyệt đối ở dải này chỉ mang tính minh

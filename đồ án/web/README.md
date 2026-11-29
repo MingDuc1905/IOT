@@ -4,7 +4,7 @@ Hệ thống Web Dashboard thời gian thực và máy chủ thu thập dữ li�
 
 ---
 
-## 🏗️ 1. Kiến Trúc Hệ Thống 3 Tầng (Three-Tier Architecture)
+## 1. Kiến Trúc Hệ Thống 3 Tầng (Three-Tier Architecture)
 
 ```text
 ┌────────────────────────┐      HTTP GET /api/data      ┌───────────────────────────────────┐
@@ -36,7 +36,7 @@ Hệ thống Web Dashboard thời gian thực và máy chủ thu thập dữ li�
 
 ---
 
-## 🚀 2. Hướng Dẫn Vận Hành (1 Lệnh Duy Nhất)
+## 2. Hướng Dẫn Vận Hành (1 Lệnh Duy Nhất)
 
 ### Cài đặt thư viện:
 ```bash
