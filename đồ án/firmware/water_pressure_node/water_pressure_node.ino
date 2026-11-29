@@ -32,7 +32,7 @@ const char* STA_PASS       = "";
 
 // Cấu hình Uplink ThingSpeak (Chương 7 đề cương môn học IoT)
 // Để trống mặc định; firmware sẽ tự động bỏ qua nếu chưa cấu hình Write API Key
-const char* THINGSPEAK_API_KEY = "";
+const char* THINGSPEAK_API_KEY = "U8PSF3FLDLIBLHGP";
 const unsigned long THINGSPEAK_INTERVAL = 15000; // 15 giây/lần (Free tier rate limit)
 
 ESP8266WebServer server(80);
