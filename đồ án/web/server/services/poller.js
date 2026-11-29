@@ -7,6 +7,7 @@ import { createIncidentService } from './incidentService.js';
 import { simulator } from './simulator.js';
 import { bus } from './bus.js';
 import { fetchEspData } from './espClient.js';
+import { SerialClient } from './serialClient.js';
 import { insertPressureLog, cleanupOldLogs } from '../db/logRepository.js';
 
 export class DataPoller {
@@ -18,6 +19,8 @@ export class DataPoller {
     this.isPolling = false;
 
     this.espConnected = false;
+    this.connectionType = null; // 'USB_SERIAL' | 'WIFI' | null
+    this.serialClient = new SerialClient(CONFIG.SERIAL_PORT, CONFIG.SERIAL_BAUD);
     this.lastSampleAt = null;
     this.lastSample = null;
 
@@ -30,6 +33,9 @@ export class DataPoller {
     if (this.isPolling) return;
     this.isPolling = true;
 
+    // Khởi động lắng nghe cổng USB Serial
+    this.serialClient.start();
+
     // Vòng lặp lấy mẫu dữ liệu
     this.timer = setInterval(() => this.tick(), CONFIG.POLL_MS);
 
@@ -40,6 +46,7 @@ export class DataPoller {
 
   stop() {
     this.isPolling = false;
+    this.serialClient.stop();
     if (this.timer) clearInterval(this.timer);
     if (this.cleanerTimer) clearInterval(this.cleanerTimer);
   }
@@ -52,20 +59,34 @@ export class DataPoller {
     if (isSimActive) {
       rawData = simulator.nextSample(customNow);
       this.espConnected = false;
+      this.connectionType = null;
     } else {
-      const espRes = await fetchEspData(CONFIG.ESP_URL);
-      if (espRes.success) {
-        rawData = espRes.data;
-        firmwareStatus = espRes.status;
+      // 1. Ưu tiên đọc dữ liệu trực tiếp qua dây cáp USB Serial
+      const serialSample = this.serialClient.getLatestSample();
+      if (serialSample) {
+        rawData = serialSample;
+        firmwareStatus = serialSample.status || 'NORMAL';
         this.espConnected = true;
+        this.connectionType = 'USB_SERIAL';
       } else {
-        this.espConnected = false;
+        // 2. Nếu không có USB Serial, tự động fallback sang Wi-Fi
+        const espRes = await fetchEspData(CONFIG.ESP_URL);
+        if (espRes.success) {
+          rawData = espRes.data;
+          firmwareStatus = espRes.status;
+          this.espConnected = true;
+          this.connectionType = 'WIFI';
+        } else {
+          this.espConnected = false;
+          this.connectionType = null;
+        }
       }
     }
 
     if (!rawData) {
       bus.emit('status', {
         esp_connected: this.espConnected,
+        connection_type: this.connectionType,
         sim_active: isSimActive,
         last_sample_at: this.lastSampleAt,
       });
@@ -130,6 +151,7 @@ export class DataPoller {
     bus.emit('sample', {
       ...sampleRecord,
       esp_connected: this.espConnected,
+      connection_type: this.connectionType,
       sim_active: isSimActive,
     });
   }

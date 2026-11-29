@@ -27,6 +27,7 @@ Hệ thống Web Dashboard thời gian thực và máy chủ thu thập dữ li�
 ```
 
 ### Điểm nổi bật về kiến trúc:
+0. **Ưu tiên đọc dữ liệu qua USB Serial, tự động fallback sang Wi-Fi:** Backend (`server/services/poller.js`) mỗi chu kỳ sẽ thử đọc mẫu mới nhất từ `SerialClient` (kết nối cổng COM thật của NodeMCU, cấu hình qua biến môi trường `SERIAL_PORT`/`SERIAL_BAUD`, mặc định `COM5`/`115200`). Nếu không có dữ liệu Serial (board chưa cắm USB vào máy chạy backend), tự động rơi về polling HTTP `GET /api/data` qua Wi-Fi AP (`ESP_URL`, mặc định `http://192.168.4.1`) như trước đây. Cách đọc USB giúp không cần đổi Wi-Fi máy tính sang mạng do board phát mỗi lần muốn xem dữ liệu/hiệu chuẩn. Cầu nối USB thực hiện qua tiến trình PowerShell con (`server/services/serialBridge.ps1`) đọc cổng COM và in từng dòng log của firmware ra stdout cho `serialClient.js` phân tích.
 1. **Thu thập dữ liệu liên tục & Bền vững:** Backend Express đóng vai trò Collector độc lập, tự động lưu dữ liệu vào SQLite (`hydrowatch.db`). Dữ liệu và vé sự cố được bảo toàn nguyên vẹn ngay cả khi người dùng đóng trình duyệt hoặc tải lại trang (F5).
 2. **Loại trừ lỗi CORS & Trực tiếp:** Toàn bộ liên lạc tới vi điều khiển ESP8266 đi qua Backend Collector, tránh lỗi mixed-content và chặn CORS của trình duyệt.
 3. **Cơ chế đối chiếu cận biên (Edge vs Server Redundancy):** Thuật toán phân loại 4 trạng thái (`NORMAL`, `HIGH_PRESSURE`, `LOW_PRESSURE`, `RAPID_DROP`) chạy đồng thời ở cả Firmware ESP8266 và Backend. Nếu có sự sai lệch giữa hai bên, hệ thống đánh dấu viền vàng cảnh báo trên bảng nhật ký.

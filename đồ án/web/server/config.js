@@ -8,6 +8,8 @@ export const CONFIG = {
   PORT: process.env.PORT ? parseInt(process.env.PORT, 10) : 4000,
   DB_PATH: process.env.DB_PATH || path.join(__dirname, 'data', 'hydrowatch.db'),
   ESP_URL: process.env.ESP_URL || 'http://192.168.4.1',
+  SERIAL_PORT: process.env.SERIAL_PORT || 'COM5',
+  SERIAL_BAUD: process.env.SERIAL_BAUD ? parseInt(process.env.SERIAL_BAUD, 10) : 115200,
   POLL_MS: process.env.POLL_MS ? parseInt(process.env.POLL_MS, 10) : 500,
 
   // Thông số dải đo cảm biến MPS20N0040D (0 ~ 40 kPa = 0 ~ 0.40 Bar)

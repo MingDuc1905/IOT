@@ -56,10 +56,14 @@ const bool IS_SIMULATED    = (SIMULATE_SENSOR != 0);
 // -----------------------------------------------------------------------------------------
 // 3. THÔNG SỐ VẬT LÝ & NGƯỠNG CẢNH BÁO
 // -----------------------------------------------------------------------------------------
-const float P_SENSOR_MAX   = 0.40f;        // Đơn vị: Bar (40 kPa)
-const float P_MIN_THRESH   = 0.05f;        // Ngưỡng áp suất thấp (Bar) - rò rỉ / mất nguồn
-const float P_MAX_THRESH   = 0.35f;        // Ngưỡng áp suất cao (Bar) - quá áp / búa nước
-const float DROP_THRESH    = -0.08f;       // Tốc độ tụt dốc kích hoạt cảnh báo vỡ (Bar/giây)
+const float P_SENSOR_MAX   = 0.40f;        // Đơn vị: Bar (40 kPa) - dải vật lý thật của chip cảm biến
+// Ngưỡng cảnh báo bên dưới được thu nhỏ theo tỉ lệ mô hình demo thực tế: chai nước cao tối đa
+// ~15cm (P_max khả dụng = 0.0981 * 0.15 ~= 0.0147 Bar), thấp hơn nhiều so với dải sinh hoạt dân
+// dụng 0.05~0.35 Bar của hệ thống cấp nước thật. Giá trị gốc theo dải thật được giữ lại trong
+// comment để đối chiếu khi báo cáo nêu rõ giới hạn mô hình.
+const float P_MIN_THRESH   = 0.003f;       // Ngưỡng áp suất thấp (Bar) - rò rỉ / mất nguồn (gốc: 0.05)
+const float P_MAX_THRESH   = 0.010f;       // Ngưỡng áp suất cao (Bar) - quá áp / búa nước (gốc: 0.35)
+const float DROP_THRESH    = -0.003f;      // Tốc độ tụt dốc kích hoạt cảnh báo vỡ (Bar/giây) (gốc: -0.08)
 const float EMA_ALPHA      = 0.25f;        // Hệ số lọc số Exponential Moving Average
 
 // Ước lượng lý thuyết counts/Bar dùng khi mô phỏng hoặc trước khi hiệu chuẩn cột nước
@@ -128,8 +132,8 @@ const unsigned long SAMPLE_INTERVAL = 100; // 100ms (10 Hz khớp chuẩn HX710B
 const unsigned long REPORT_INTERVAL = 500;
 
 unsigned long incident_count       = 0;
-char last_incident_time[32]        = "Chưa ghi nhận";
-char last_incident_type[32]        = "NONE";
+char last_incident_time[48]        = "Chưa ghi nhận";
+char last_incident_type[64]        = "NONE";
 unsigned long thingspeak_fail_count = 0;
 
 // Khai báo trước các hàm
@@ -482,6 +486,7 @@ void triggerIncident(const char* type) {
   if (strcmp(last_incident_type, type) != 0) {
     incident_count++;
     strncpy(last_incident_type, type, sizeof(last_incident_type) - 1);
+    last_incident_type[sizeof(last_incident_type) - 1] = '\0';
     snprintf(last_incident_time, sizeof(last_incident_time), "%lu ms kể từ khởi động", millis());
 
     Serial.print(F("[CẢNH BÁO SỰ CỐ] "));
@@ -578,21 +583,11 @@ void handleApiCalibrateZero() {
   server.send(200, "application/json", json);
 }
 
-void handleApiCalibrateSpan() {
-  float height_cm = 80.0f; // Mặc định 80cm nếu không gửi tham số
-  if (server.hasArg("plain")) {
-    String body = server.arg("plain");
-    int idx = body.indexOf("\"height_cm\":");
-    if (idx != -1) {
-      height_cm = body.substring(idx + 12).toFloat();
-    }
-  } else if (server.hasArg("height_cm")) {
-    height_cm = server.arg("height_cm").toFloat();
-  }
-
+// Lõi xử lý hiệu chuẩn Span dùng chung cho cả API web (HTTP) và lệnh Serial qua USB.
+// Trả về rỗng ("") nếu thành công (đã set COUNTS_PER_BAR + lưu EEPROM), hoặc thông báo lỗi.
+String calibrateSpanCore(float height_cm, int32_t &out_span_count, float &out_p_span_bar) {
   if (height_cm <= 10.0f) {
-    server.send(400, "application/json", "{\"error\":\"Chiều cao cột nước quá nhỏ (tối thiểu 10cm)\"}");
-    return;
+    return "Chiều cao cột nước quá nhỏ (tối thiểu 10cm)";
   }
 
   // Đọc 30 mẫu đo điểm span
@@ -610,23 +605,48 @@ void handleApiCalibrateSpan() {
   }
 
   if (count == 0) {
-    server.send(500, "application/json", "{\"error\":\"Không đọc được cảm biến để hiệu chuẩn\"}");
-    return;
+    return "Không đọc được cảm biến để hiệu chuẩn";
   }
 
   int32_t span_count = (int32_t)(sum / count);
   // Áp suất cột nước P = rho * g * h = 1000 * 9.81 * (h/100) Pa => chia 100000 ra Bar
   // P (Bar) = 0.0981 * (h_cm / 100.0)
   float p_span_bar = 0.0981f * (height_cm / 100.0f);
+  // Đo thực nghiệm (chai rỗng tare sạch -> đổ đúng chiều cao biết trước) xác nhận raw count
+  // TĂNG khi áp suất tăng, đúng chiều quy ước gốc - không cần đảo dấu.
   int32_t delta_count = span_count - zero_offset_count;
 
   if (delta_count <= 100) {
-    server.send(400, "application/json", "{\"error\":\"Chênh lệch count quá nhỏ, kiểm tra lại cột nước\"}");
-    return;
+    return "Chênh lệch count quá nhỏ, kiểm tra lại cột nước";
   }
 
   COUNTS_PER_BAR = (float)delta_count / p_span_bar;
   saveCalibrationToEEPROM();
+
+  out_span_count = span_count;
+  out_p_span_bar = p_span_bar;
+  return "";
+}
+
+void handleApiCalibrateSpan() {
+  float height_cm = 80.0f; // Mặc định 80cm nếu không gửi tham số
+  if (server.hasArg("plain")) {
+    String body = server.arg("plain");
+    int idx = body.indexOf("\"height_cm\":");
+    if (idx != -1) {
+      height_cm = body.substring(idx + 12).toFloat();
+    }
+  } else if (server.hasArg("height_cm")) {
+    height_cm = server.arg("height_cm").toFloat();
+  }
+
+  int32_t span_count = 0;
+  float p_span_bar = 0.0f;
+  String err = calibrateSpanCore(height_cm, span_count, p_span_bar);
+  if (err.length() > 0) {
+    server.send(400, "application/json", "{\"error\":\"" + err + "\"}");
+    return;
+  }
 
   String json = "{";
   json += "\"status\":\"ok\",";
@@ -817,8 +837,52 @@ void setup() {
   calibrateZeroTare();
 }
 
+// Nhận lệnh hiệu chuẩn qua cổng USB (không cần kết nối WiFi AP của board).
+// Cú pháp: gõ "TARE" rồi Enter để hiệu chuẩn điểm 0 (chai phải đang rỗng).
+//          gõ "SPAN <height_cm>" rồi Enter để hiệu chuẩn điểm span, ví dụ: SPAN 15
+void handleSerialCommand() {
+  if (!Serial.available()) return;
+  String line = Serial.readStringUntil('\n');
+  line.trim();
+  if (line.length() == 0) return;
+
+  if (line.equalsIgnoreCase("TARE")) {
+    calibrateZeroTare();
+    Serial.println(F("[SERIAL-CALIB] Tare xong qua USB."));
+  } else if (line.startsWith("SETZERO") || line.startsWith("setzero")) {
+    // Gán thẳng mốc zero_offset_count đã biết trước (ví dụ đo lúc chai rỗng ở lần chạy trước),
+    // dùng khi không muốn/không cần xả lại nước để tare lại từ đầu.
+    int32_t value = line.substring(7).toInt();
+    zero_offset_count = value;
+    Serial.print(F("[SERIAL-CALIB] Đã gán zero_offset_count = "));
+    Serial.println(zero_offset_count);
+  } else if (line.startsWith("SPAN") || line.startsWith("span")) {
+    float height_cm = line.substring(4).toFloat();
+    int32_t span_count = 0;
+    float p_span_bar = 0.0f;
+    String err = calibrateSpanCore(height_cm, span_count, p_span_bar);
+    if (err.length() > 0) {
+      Serial.print(F("[SERIAL-CALIB] Lỗi: "));
+      Serial.println(err);
+    } else {
+      Serial.print(F("[SERIAL-CALIB] Span hoàn tất. height_cm="));
+      Serial.print(height_cm, 1);
+      Serial.print(F(" p_span_bar="));
+      Serial.print(p_span_bar, 4);
+      Serial.print(F(" span_count="));
+      Serial.print(span_count);
+      Serial.print(F(" COUNTS_PER_BAR="));
+      Serial.println(COUNTS_PER_BAR, 1);
+    }
+  } else {
+    Serial.print(F("[SERIAL-CALIB] Lệnh không hợp lệ: "));
+    Serial.println(line);
+  }
+}
+
 void loop() {
   server.handleClient();
+  handleSerialCommand();
 
   unsigned long current_time = millis();
 

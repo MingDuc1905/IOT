@@ -14,6 +14,8 @@ claude plan/
 skills-lock.json
 find_links.py
 generate_report_docx.py
+for_loop_practice/
+serial_log.txt
 
 # Repo tham khảo (clone ngoài, không phải code của mình)
 tabler_official/

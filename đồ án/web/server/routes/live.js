@@ -25,6 +25,7 @@ export function createLiveRouter(poller) {
       current: poller.lastSample,
       history,
       connected: poller.espConnected,
+      connection_type: poller.connectionType,
       sim: simulator.getStatus(),
     });
   });
@@ -44,6 +45,7 @@ export function createLiveRouter(poller) {
     // Gửi sự kiện khởi tạo ngay khi nối
     sendEvent('init', {
       connected: poller.espConnected,
+      connection_type: poller.connectionType,
       sim: simulator.getStatus(),
       lastSample: poller.lastSample,
     });

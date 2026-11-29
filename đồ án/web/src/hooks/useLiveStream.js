@@ -5,6 +5,7 @@ export function useLiveStream(nodeId = 'NODE-01') {
   const [current, setCurrent] = useState(null);
   const [history, setHistory] = useState([]);
   const [connected, setConnected] = useState(false);
+  const [connectionType, setConnectionType] = useState(null);
   const [simActive, setSimActive] = useState(false);
   const [streamConnected, setStreamConnected] = useState(false);
   const [latestIncident, setLatestIncident] = useState(null);
@@ -23,6 +24,7 @@ export function useLiveStream(nodeId = 'NODE-01') {
         if (data.current) setCurrent(data.current);
         if (Array.isArray(data.history)) setHistory(data.history);
         setConnected(Boolean(data.connected));
+        if (data.connection_type) setConnectionType(data.connection_type);
         if (data.sim?.active) setSimActive(true);
       })
       .catch((err) => {
@@ -55,6 +57,7 @@ export function useLiveStream(nodeId = 'NODE-01') {
         try {
           const payload = JSON.parse(e.data);
           setConnected(Boolean(payload.connected));
+          if (payload.connection_type) setConnectionType(payload.connection_type);
           setSimActive(Boolean(payload.sim?.active));
           if (payload.lastSample) setCurrent(payload.lastSample);
         } catch (err) {
@@ -68,6 +71,7 @@ export function useLiveStream(nodeId = 'NODE-01') {
           const sample = JSON.parse(e.data);
           setCurrent(sample);
           setConnected(Boolean(sample.esp_connected));
+          if (sample.connection_type) setConnectionType(sample.connection_type);
           setSimActive(Boolean(sample.sim_active));
 
           setHistory((prev) => {
@@ -94,6 +98,7 @@ export function useLiveStream(nodeId = 'NODE-01') {
         try {
           const status = JSON.parse(e.data);
           setConnected(Boolean(status.esp_connected));
+          if (status.connection_type) setConnectionType(status.connection_type);
           setSimActive(Boolean(status.sim_active));
         } catch (err) {
           console.error('[SSE status error]', err);
@@ -129,6 +134,7 @@ export function useLiveStream(nodeId = 'NODE-01') {
     current,
     history,
     connected,
+    connectionType,
     simActive,
     streamConnected,
     latestIncident,

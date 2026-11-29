@@ -85,8 +85,10 @@ Cơ sở khoa học: Áp suất thủy tĩnh $P = \rho \cdot g \cdot h = 0.0981 
      ```
    - ESP8266 sẽ tự động đo 30 mẫu tĩnh và lưu `zero_offset_count`.
 2. **Bước 2: Hiệu chuẩn điểm Span (với cột nước 80cm):**
-   - Cắm ống ti-ô mềm trong suốt vào vòi cảm biến, dùng băng keo dán ống thẳng đứng theo mép tường hoặc thước dây.
-   - Đổ nước sạch vào ống đến vạch đúng **80 cm**.
+   - Dụng cụ tạo cột nước: dùng **chai nước nhựa** (thay cho ống nhựa trong chuyên dụng). Đục 1 lỗ nhỏ (~4-6mm) ở **thành bên sát đáy chai** (không đục thẳng đáy), luồn ống ti-ô mềm qua lỗ, bơm keo silicone/keo nến quanh lỗ để bịt kín chống rò nước/khí.
+   - Cắm đầu ống ti-ô còn lại vào vòi cảm biến HX710B (vị trí tương tự khi đang dùng xi-lanh).
+   - Dán thước đo (băng keo giấy + bút) dọc thân chai để đánh dấu mốc chiều cao nước, dựng chai thẳng đứng.
+   - Đổ nước sạch vào chai đến vạch đúng **80 cm** (tính từ vị trí lỗ thoát ở đáy, không phải đáy chai hình học nếu lỗ không nằm sát đáy tuyệt đối).
    - Gửi yêu cầu Span:
      ```bash
      curl -X POST http://192.168.4.1/api/calibrate/span -H "Content-Type: application/json" -d "{\"height_cm\": 80}"
@@ -97,6 +99,17 @@ Cơ sở khoa học: Áp suất thủy tĩnh $P = \rho \cdot g \cdot h = 0.0981 
    curl http://192.168.4.1/api/calibrate
    ```
    Xác nhận trường `"calibrated": true` và giá trị `counts_per_bar` hợp lệ.
+
+> **⚠️ GIỚI HẠN THỰC NGHIỆM ĐÃ GHI NHẬN (mô hình demo nhỏ, cột nước ~15cm):**
+> Đo thực tế với mô hình chai nước cao tối đa ~15cm (P_span ≈ 0.0147 Bar) cho thấy khi mực nước
+> gần cạn, giá trị `Count` thô trôi dạt (drift) với biên độ lên tới ~345.000 counts — **lớn hơn cả
+> toàn bộ dải hiệu chuẩn** (~294.000 counts cho 15cm). Nguyên nhân: ở mức áp suất quá nhỏ này,
+> tín hiệu thật gần như chìm trong nhiễu nền/trôi nhiệt của cảm biến giá rẻ HX710B + MPS20N0040D,
+> không phải lỗi thuật toán hay firmware. Hệ quả: giá trị `P` (Bar) tuyệt đối ở dải cực nhỏ này
+> **không ổn định/đáng tin cậy để báo cáo như số đo chính xác** — chỉ nên dùng để minh họa đúng
+> *chiều hướng* thay đổi trạng thái (NORMAL → LOW_PRESSURE khi xả nước), không khẳng định độ chính
+> xác tuyệt đối của con số Bar hiển thị. Cần nêu rõ giới hạn này trong báo cáo đồ án, không tô hồng
+> kết quả đo ở quy mô mô hình thu nhỏ.
 
 ---
 

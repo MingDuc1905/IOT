@@ -52,12 +52,18 @@ export function SettingsForm({ settings, onUpdateSettings }) {
       const start = Date.now();
       const health = await api.getHealth();
       const latency = Date.now() - start;
+      const modeText =
+        health.connection_type === 'USB_SERIAL'
+          ? `dây cáp USB (${health.serial_port || 'COM5'})`
+          : health.connection_type === 'WIFI'
+            ? 'mạng Wi-Fi (192.168.4.1)'
+            : 'kết nối';
       setTestResult({
         ok: health.esp_connected,
         latency,
         message: health.esp_connected
-          ? `ESP8266 trực tuyến (Độ trễ: ${latency}ms)`
-          : 'Không thể kết nối tới ESP8266 qua mạng Wi-Fi.',
+          ? `ESP8266 đang trực tuyến qua ${modeText} (Độ trễ: ${latency}ms)`
+          : 'Không thể kết nối tới ESP8266 qua cáp USB hoặc mạng Wi-Fi.',
       });
     } catch (err) {
       setTestResult({ ok: false, message: `Lỗi: ${err.message}` });

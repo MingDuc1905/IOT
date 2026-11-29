@@ -6,7 +6,14 @@ import {
   IconSettings,
 } from '@tabler/icons-react';
 
-export function Navbar({ activeTab, onSelectTab, connected, simActive, openIncidentsCount = 0 }) {
+export function Navbar({
+  activeTab,
+  onSelectTab,
+  connected,
+  connectionType,
+  simActive,
+  openIncidentsCount = 0,
+}) {
   const getStatusInfo = () => {
     if (simActive) {
       return {
@@ -16,10 +23,16 @@ export function Navbar({ activeTab, onSelectTab, connected, simActive, openIncid
       };
     }
     if (connected) {
+      const modeText =
+        connectionType === 'USB_SERIAL'
+          ? 'Cáp USB (COM5)'
+          : connectionType === 'WIFI'
+            ? 'Wi-Fi'
+            : 'Trực tuyến';
       return {
         dotClass: 'status-dot status-dot-animated status-green',
-        label: 'Trực tuyến',
-        srText: 'ESP8266 đang trực tuyến',
+        label: `Trực tuyến • ${modeText}`,
+        srText: `ESP8266 đang trực tuyến (${modeText})`,
       };
     }
     return {

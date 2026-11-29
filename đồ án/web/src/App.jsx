@@ -16,7 +16,7 @@ export default function App() {
   const [settings, setSettings] = useState(null);
 
   // Dữ liệu thời gian thực qua Server-Sent Events (SSE)
-  const { current, history, connected, simActive, latestIncident } = useLiveStream('NODE-01');
+  const { current, history, connected, connectionType, simActive, latestIncident } = useLiveStream('NODE-01');
 
   // Quản lý phiếu sự cố
   const {
@@ -85,6 +85,7 @@ export default function App() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         connected={connected}
+        connectionType={connectionType}
         simActive={simActive}
         openIncidentsCount={openIncidentsCount}
       />

@@ -20,6 +20,8 @@ export function createHealthRouter(poller) {
       status: 'ok',
       db_ok: dbOk,
       esp_connected: poller.espConnected,
+      connection_type: poller.connectionType,
+      serial_port: poller.serialClient ? poller.serialClient.port : null,
       last_sample_at: poller.lastSampleAt,
       sim: simulator.getStatus(),
       uptime_sec: Math.round((Date.now() - startTime) / 1000),
